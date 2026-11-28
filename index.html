@@ -175,53 +175,106 @@
       cursor: not-allowed;
     }
 
-    /* Hvala ekran / poruka nakon rezervacije */
+    /* Hvala / Potvrda kartica sa QR kodom za screenshot */
     .hvala-box {
       display: none;
       text-align: center;
-      padding: 12px 6px;
+      padding: 6px 2px;
     }
 
     .hvala-box.show {
       display: block;
     }
 
-    .hvala-icon {
-      width: 58px;
-      height: 58px;
-      margin: 0 auto 12px;
-      border-radius: 50%;
-      background: #dcfce7;
-      color: #15803d;
+    .screenshot-banner {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .ticket-card {
+      background: #f8fafc;
+      border: 2px dashed var(--navy);
+      border-radius: 14px;
+      padding: 16px 14px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .ticket-header {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .ticket-header strong {
+      color: var(--navy);
+      font-size: 0.95rem;
+    }
+
+    .ticket-code {
+      background: var(--navy);
+      color: var(--white);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .qr-wrap {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: inline-flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 1.8rem;
-      font-weight: 800;
+      margin: 4px auto 12px;
     }
 
-    .hvala-box h2 {
-      margin: 0 0 8px;
-      font-size: 1.5rem;
-      color: var(--navy);
+    .qr-wrap img {
+      width: 176px;
+      height: 176px;
+      display: block;
     }
 
-    .hvala-box p {
-      margin: 0 0 14px;
+    .qr-caption {
+      margin-top: 6px;
+      font-size: 0.76rem;
       color: var(--muted);
-      font-size: 0.96rem;
-      line-height: 1.5;
+      font-weight: 600;
     }
 
     .detalji-termina {
-      background: #f8fafc;
+      background: var(--white);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
       text-align: left;
-      font-size: 0.92rem;
-      line-height: 1.6;
-      margin-bottom: 16px;
+      font-size: 0.93rem;
+      line-height: 1.65;
+    }
+
+    .detalji-termina .tablice-pill {
+      display: inline-block;
+      background: var(--navy);
+      color: var(--white);
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
     }
 
     .btn-nova {
@@ -251,7 +304,7 @@
       display: block;
     }
 
-    /* Podnožje prilagođeno mobilnom prikazu */
+    /* Podnožje sa klikabilnim logom stranice */
     .site-footer {
       margin-top: auto;
       padding: 16px 14px;
@@ -260,9 +313,10 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       text-align: center;
-      gap: 6px;
-      font-size: 0.86rem;
+      gap: 8px;
+      font-size: 0.85rem;
     }
 
     .footer-brand-link {
@@ -270,18 +324,25 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      color: var(--white);
-      font-weight: 700;
+      background: var(--white);
+      color: var(--navy);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 800;
       text-decoration: none;
-      word-break: break-all;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease;
+    }
+
+    .footer-brand-link:active {
+      transform: scale(0.97);
     }
 
     .footer-brand-link img {
-      height: 22px;
-      background: var(--white);
-      padding: 2px 6px;
-      border-radius: 5px;
+      height: 24px;
+      width: auto;
       object-fit: contain;
+      display: block;
     }
 
     @media (max-width: 420px) {
@@ -305,7 +366,7 @@
     <div class="card">
       <div id="forma-sekcija">
         <h1>Rezervišite termin</h1>
-        <p class="sub">Popunite podatke ispod i izaberite datum i sat. Kontaktirat ćemo vas telefonom radi potvrde termina.</p>
+        <p class="sub">Popunite podatke ispod i izaberite datum i sat. Potvrdu termina šaljemo porukom.</p>
 
         <form id="form-rezervacija">
           <label>
@@ -359,22 +420,39 @@
         <div id="err-poruka" class="err-box"></div>
       </div>
 
-      <!-- PORUKA "HVALA" NAKON USPJEŠNE REZERVACIJE -->
+      <!-- POTVRDA SA QR KODOM I PODACIMA ZA SCREENSHOT -->
       <div id="hvala-sekcija" class="hvala-box">
-        <div class="hvala-icon">✓</div>
-        <h2>Hvala!</h2>
-        <p>Hvala vam na poslanoj rezervaciji. Vaš zahtjev za termin je zaprimljen i javit ćemo vam se telefonom radi potvrde.</p>
-        <div id="hvala-detalji" class="detalji-termina"></div>
+        <div class="screenshot-banner">
+          📸 Uradite SCREENSHOT ovog ekrana i pokažite majstoru kada dođete u radnju!
+        </div>
+
+        <div class="ticket-card">
+          <div class="ticket-header">
+            <div>
+              <strong>POTVRDA REZERVACIJE</strong><br>
+              <small style="color: var(--muted);">Auto servis EMIN • Bosanska Krupa</small>
+            </div>
+            <span id="potvrda-sifra" class="ticket-code">#EMIN</span>
+          </div>
+
+          <div class="qr-wrap">
+            <img id="qr-slika" src="" alt="QR kod potvrde termina">
+            <span class="qr-caption">Skenirajte ili pokažite QR kod pri dolasku</span>
+          </div>
+
+          <div id="hvala-detalji" class="detalji-termina"></div>
+        </div>
+
         <button type="button" onclick="novaRezervacija()" class="btn-nova">Rezerviši novi termin</button>
       </div>
     </div>
   </main>
 
   <footer class="site-footer">
-    <span>Edited by</span>
-    <a href="https://coreflab-dev.github.io/coreflowlab/" target="_blank" rel="noopener noreferrer" class="footer-brand-link">
+    <span>Created by</span>
+    <a href="https://coreflab-dev.github.io/coreflowlab/" target="_blank" rel="noopener noreferrer" class="footer-brand-link" title="Posjeti CoreFlowLab web stranicu">
       <img src="https://coreflab-dev.github.io/coreflowlab/logo.png" alt="CoreFlowLab" onerror="this.style.display='none'">
-      <span>https://coreflab-dev.github.io/coreflowlab/</span>
+      <span>CoreFlowLab</span>
     </a>
   </footer>
 
@@ -434,13 +512,30 @@
         const json = await res.json();
 
         if (json.status === 'ok') {
-          document.getElementById('forma-sekcija').style.display = 'none';
+          const sifraPotvrde = 'TRM-' + Date.now().toString().slice(-5);
+          const qrTekst = [
+            `RADIONICA EMIN - POTVRDA TERMINA`,
+            `Šifra: ${sifraPotvrde}`,
+            `Tablice: ${podaci.tablice}`,
+            `Mušterija: ${podaci.musterija}`,
+            `Telefon: ${podaci.telefon}`,
+            `Usluga: ${podaci.usluga}`,
+            `Termin: ${podaci.datum} u ${podaci.vrijeme}`
+          ].join('\n');
+
+          const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(qrTekst)}`;
+
+          document.getElementById('potvrda-sifra').textContent = sifraPotvrde;
+          document.getElementById('qr-slika').src = qrUrl;
           document.getElementById('hvala-detalji').innerHTML = `
+            <strong>Tablice:</strong> <span class="tablice-pill">${podaci.tablice}</span><br>
             <strong>Mušterija:</strong> ${podaci.musterija}<br>
-            <strong>Tablice:</strong> ${podaci.tablice}<br>
+            <strong>Telefon:</strong> ${podaci.telefon}<br>
             <strong>Usluga:</strong> ${podaci.usluga}<br>
-            <strong>Datum i vrijeme:</strong> ${podaci.datum} u ${podaci.vrijeme}
+            <strong>Datum i vrijeme:</strong> <strong>${podaci.datum} u ${podaci.vrijeme}</strong>
           `;
+
+          document.getElementById('forma-sekcija').style.display = 'none';
           document.getElementById('hvala-sekcija').classList.add('show');
         } else {
           prikaziGresku(json.message || 'Odabrani termin nije moguće zakazati.');
@@ -455,3 +550,4 @@
   </script>
 </body>
 </html>
+```[cite: 3]
