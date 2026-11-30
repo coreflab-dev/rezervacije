@@ -329,18 +329,16 @@
     }
 
     .site-footer {
-      position: relative;
       margin-top: auto;
       padding: 14px 20px;
       background: var(--navy);
-      color: #e2e8f0;
       display: flex;
       align-items: center;
       justify-content: center;
       min-height: 64px;
     }
 
-    .footer-logo-only {
+    .footer-logo-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -350,62 +348,17 @@
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
-    .footer-logo-only:hover {
+    .footer-logo-link:hover {
       transform: scale(1.04);
       opacity: 0.92;
     }
 
-    .footer-logo-only img {
-      height: 42px;
+    .footer-logo-link img {
+      height: 44px;
       width: auto;
       display: block;
       border-radius: 8px;
       object-fit: contain;
-    }
-
-    .disclosure-corner {
-      position: absolute;
-      right: 12px;
-      bottom: 8px;
-      max-width: 280px;
-      text-align: right;
-      font-size: 0.68rem;
-      line-height: 1.3;
-      color: #94a3b8;
-    }
-
-    .disclosure-corner summary {
-      cursor: pointer;
-      list-style: none;
-      color: #cbd5e1;
-      text-decoration: underline;
-      font-weight: 600;
-    }
-
-    .disclosure-corner summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .disclosure-corner p {
-      margin: 4px 0 0;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 6px 8px;
-      border-radius: 6px;
-      color: #cbd5e1;
-      text-align: left;
-    }
-
-    @media (max-width: 680px) {
-      .site-footer {
-        flex-direction: column;
-        gap: 8px;
-      }
-      .disclosure-corner {
-        position: static;
-        text-align: center;
-        max-width: 100%;
-      }
     }
 
     @media (max-width: 420px) {
@@ -515,16 +468,9 @@
   </main>
 
   <footer class="site-footer">
-    <a href="https://coreflab-dev.github.io/coreflowlab/" target="_blank" rel="noopener noreferrer" class="footer-logo-only" title="CoreFlowLab">
-      <img src="sl.jpg" alt="CoreFlowLab">
+    <a href="https://coreflab-dev.github.io/coreflowlab/" target="_blank" rel="noopener noreferrer" class="footer-logo-link">
+      <img src="https://i.ibb.co/6RKCBX1q/sl.jpg" alt="">
     </a>
-
-    <details class="disclosure-corner">
-      <summary>Odricanje od odgovornosti</summary>
-      <p>
-        CoreFlowLab je izradio ovaj softver isključivo po narudžbi i potrebama korisnika te ne snosi nikakvu odgovornost za poslovne podatke, tačnost unosa niti poslovanje radionice.
-      </p>
-    </details>
   </footer>
 
   <script>
