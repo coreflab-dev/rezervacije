@@ -1,311 +1,138 @@
 <!DOCTYPE html>
 <html lang="bs">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Online rezervacija termina — EMIN</title>
-  <style>
-    :root {
-      --navy: #0F2942;
-      --navy-2: #1c3f63;
-      --green: #16A34A;
-      --bg: #f1f5f9;
-      --white: #ffffff;
-      --text: #0f172a;
-      --border: #cbd5e1;
-    }
-
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-
-    header {
-      background: var(--navy); color: var(--white); padding: 16px 20px;
-      display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap;
-    }
-    header img {
-      height: 52px; background: var(--white); padding: 4px 8px; border-radius: 6px; object-fit: contain;
-    }
-    .header-title { font-size: 1.15rem; font-weight: 800; }
-    .header-sub { font-size: 0.9rem; color: #cbd5e1; }
-
-    .container { max-width: 760px; margin: 24px auto; padding: 0 16px; }
-    .card {
-      background: var(--white); padding: 22px; border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 18px;
-    }
-    h1, h2 { margin-top: 0; color: var(--navy); }
-    h1 { font-size: 1.35rem; margin-bottom: 6px; }
-    .hint { color: #475569; font-size: 0.92rem; margin-top: 0; }
-
-    form { display: flex; flex-direction: column; gap: 12px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    label {
-      display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 180px;
-      font-size: 0.85rem; font-weight: 700; color: #334155;
-    }
-    input, select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 7px; font-size: 0.95rem; background: #fff;
-    }
-
-    .slot-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 8px; margin-top: 6px;
-    }
-    .slot-btn {
-      background: #dcfce7; color: #166534; border: 1px solid #86efac;
-      padding: 9px 6px; border-radius: 7px; font-weight: 700; cursor: pointer; text-align: center;
-    }
-    .slot-btn.selected { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .slot-btn.taken {
-      background: #fee2e2; color: #991b1b; border-color: #fca5a5; cursor: not-allowed; opacity: 0.8;
-    }
-
-    .btn-submit {
-      background: var(--green); color: #fff; border: none; padding: 12px 16px;
-      border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 4px;
-    }
-    .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
-
-    .msg-box {
-      padding: 12px 14px; border-radius: 8px; font-weight: 600; margin-top: 12px; display: none;
-    }
-    .msg-ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .msg-err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rezervacija termina – EMIN</title>
+<style>
+:root{--navy:#17263f;--green:#16a34a;--line:#d9dfe8;--mut:#64748b}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Segoe UI",system-ui,sans-serif;background:#f3f5f8;color:#1e293b}
+header{background:var(--navy);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px}
+header img{height:46px;border-radius:6px;background:#fff}
+header h1{font-size:1.1rem;margin:0}header small{opacity:.75}
+main{max-width:560px;margin:18px auto;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.slot{padding:11px 0;border:2px solid var(--green);background:#f0fdf4;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.slot.sel{background:var(--green);color:#fff}
+.slot:disabled{border-color:var(--line);background:#f1f5f9;color:#94a3b8;cursor:not-allowed}
+button.go{width:100%;margin-top:18px;padding:13px;border:0;border-radius:8px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.go:disabled{opacity:.5}
+#msg{margin-top:14px;padding:10px 12px;border-radius:8px;display:none}
+#msg.ok{display:block;background:#dcfce7;color:#14532d}
+#msg.err{display:block;background:#fee2e2;color:#7f1d1d}
+.hp{position:absolute;left:-9999px}
+small{color:var(--mut)}
+input,select{font-size:16px}
+main{padding:0 12px 40px}
+.card{padding:16px}
+.slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hidden{display:none!important}
+#done{text-align:center;padding:28px 18px}
+#done .tick{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;font-size:2.2rem;line-height:64px;margin:0 auto 14px}
+#done h2{margin:0 0 8px;font-size:1.25rem;color:var(--navy)}
+#done p{margin:0 0 18px;font-size:1.05rem}
+#msg{font-weight:600;scroll-margin-bottom:80px}
+@media(max-width:380px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </head>
 <body>
-  <header>
-    <img src="https://i.ibb.co/nMGsCDbj/sl.png" alt="Logo EMIN" />
-    <div>
-      <div class="header-title">Obrtnička vulkanizerska radnja i auto servis EMIN</div>
-      <div class="header-sub">Bosanska Krupa • Online rezervacija termina</div>
-    </div>
-  </header>
+<header>
+  <img src="https://i.ibb.co/nMGsCDbj/sl.png" alt="" onerror="this.style.display='none'">
+  <div><h1>EMIN – vulkanizer i auto servis</h1><small>Bosanska Krupa • rezervacija termina</small></div>
+</header>
+<main>
+<div class="card" id="forma">
+  <label>Ime i prezime</label><input id="ime" maxlength="60" autocomplete="name">
+  <label>Broj telefona</label><input id="tel" type="tel" maxlength="20" placeholder="061 123 456" autocomplete="tel">
+  <label>Registarske tablice</label><input id="tab" maxlength="15" placeholder="A12-B-345">
+  <label>Usluga</label>
+  <select id="usl">
+    <option value="">-- odaberite --</option>
+    <option>Montaža guma</option><option>Balansiranje</option><option>Zamjena ulja i filtera</option>
+    <option>Popravak gume</option><option>Pregled / dijagnostika</option><option>Ostalo</option>
+  </select>
+  <label>Datum</label><input id="dat" type="date">
+  <label>Vrijeme <small id="slot-info"></small></label>
+  <div class="slots" id="slots"></div>
+  <input class="hp" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="go" id="go">Pošalji zahtjev za termin</button>
+  <div id="msg" role="status"></div>
+  <p><small>Termin je potvrđen tek kada vam radionica pošalje poruku potvrde. Nedjeljom ne radimo.</small></p>
+</div>
+<div class="card hidden" id="done" role="status">
+  <div class="tick">✓</div>
+  <h2>Zahtjev je poslan</h2>
+  <p id="done-txt">Zahtjev za termin je poslan. Potvrdu ćete dobiti porukom.</p>
+  <button class="go" onclick="novaRezervacija()">Nova rezervacija</button>
+</div>
+</main>
+<script>
+// Isti Web App URL kao u app.js (završava na /exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbwtVGXbfWAkl6ozRSwQtfkKC0KdpL7wvhXLa74ud_pfjMQK64EjmHJWawe0NXoJNS4/exec';
+const SATI = ['08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00'];
+const $ = id => document.getElementById(id);
+let sat = '';
 
-  <main class="container">
-    <div class="card">
-      <h1>Rezervišite svoj termin</h1>
-      <p class="hint">Odaberite datum, radno mjesto i slobodan termin, a zatim unesite podatke o vozilu i kontaktu.</p>
+function danasISO() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Sarajevo' }).format(new Date()); }
+function jeNedjelja(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).getDay() === 0; }
+function poruka(t, tip) { const m = $('msg'); m.textContent = t; m.className = tip; m.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function novaRezervacija() { $('done').classList.add('hidden'); $('forma').classList.remove('hidden'); $('msg').className = ''; ucitajSlobodne(); scrollTo(0, 0); }
 
-      <form id="form-rezervacija">
-        <div class="row">
-          <label>
-            Datum
-            <input type="date" id="rez-datum" onchange="ucitajZauzeteTermine()" required />
-          </label>
-          <label>
-            Radno mjesto
-            <select id="rez-mjesto" onchange="renderSlotove()">
-              <option value="Glavno mjesto">Glavno mjesto</option>
-              <option value="Dizalica 1">Dizalica 1</option>
-              <option value="Dizalica 2">Dizalica 2</option>
-            </select>
-          </label>
-        </div>
+function crtaj(zauzeto, nedjelja) {
+  $('slots').innerHTML = '';
+  SATI.forEach(s => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = s;
+    b.className = 'slot' + (s === sat ? ' sel' : '');
+    b.disabled = nedjelja || zauzeto.includes(s);
+    b.onclick = () => { sat = s; crtaj(zauzeto, nedjelja); };
+    $('slots').appendChild(b);
+  });
+}
+async function ucitajSlobodne() {
+  sat = '';
+  const iso = $('dat').value;
+  if (!iso) return;
+  if (jeNedjelja(iso)) { $('slot-info').textContent = '(nedjelja – neradni dan)'; crtaj([], true); return; }
+  $('slot-info').textContent = '(učitavam…)';
+  try {
+    const r = await fetch(`${API_URL}?${new URLSearchParams({ action: 'zauzeti', datum: iso })}`, { redirect: 'follow' });
+    const j = JSON.parse(await r.text());
+    if (j.status !== 'ok') throw new Error(j.message);
+    const slobodno = SATI.filter(s => !j.zauzeto.includes(s)).length;
+    $('slot-info').textContent = `(slobodno ${slobodno} od ${SATI.length})`;
+    crtaj(j.zauzeto, false);
+  } catch (e) { $('slot-info').textContent = ''; poruka('Ne mogu učitati termine. Pokušajte ponovo.', 'err'); }
+}
 
-        <label>
-          Odaberite slobodan termin (<span id="rez-datum-prikaz">-</span>)
-          <input type="hidden" id="rez-vrijeme" required />
-          <div id="rez-slot-grid" class="slot-grid">Učitavanje slobodnih termina...</div>
-        </label>
+$('dat').min = danasISO();
+$('dat').value = danasISO();
+$('dat').onchange = ucitajSlobodne;
+ucitajSlobodne();
 
-        <div class="row">
-          <label>
-            Ime i prezime
-            <input type="text" id="rez-ime" placeholder="Npr. Amir Hodžić" required />
-          </label>
-          <label>
-            Telefon
-            <input type="tel" id="rez-tel" placeholder="Npr. 061 123 456" required />
-          </label>
-        </div>
-
-        <div class="row">
-          <label>
-            Registarske tablice
-            <input type="text" id="rez-tablice" placeholder="Npr. 123-A-456" required />
-          </label>
-          <label>
-            Vrsta usluge
-            <select id="rez-usluga">
-              <option value="Zamjena i balansiranje guma">Zamjena i balansiranje guma</option>
-              <option value="Mali servis (ulje i filteri)">Mali servis (ulje i filteri)</option>
-              <option value="Veliki servis">Veliki servis</option>
-              <option value="Kočnice / trap / ovjes">Kočnice / trap / ovjes</option>
-              <option value="Dijagnostika / ostalo">Dijagnostika / ostalo</option>
-            </select>
-          </label>
-        </div>
-
-        <button type="submit" id="btn-poslati" class="btn-submit">Pošalji zahtjev za termin</button>
-      </form>
-
-      <div id="rez-poruka" class="msg-box"></div>
-    </div>
-  </main>
-
-  <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxBmO3ZKzJaPJBd0fk-UgtQIfQeJh0dVJaMEmLmmhVjaARxG_qjP49zJzvFLTuQcjgQ/exec';
-    const SATNICE = ['08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00'];
-    let sviTermini = [];
-
-    function danasISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function isoToDDMMYYYY(iso) {
-      const m = String(iso || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      return m ? `${m[3]}-${m[2]}-${m[1]}` : String(iso || '');
-    }
-
-    function formatDatum(val) {
-      if (!val) return '';
-      const s = String(val).replace(/^'/, '').trim();
-      if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
-        const dt = new Date(s);
-        if (!isNaN(dt)) {
-          return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()}`;
-        }
-      }
-      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (iso) return `${iso[3]}-${iso[2]}-${iso[1]}`;
-      const ddmmyyyy = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
-      if (ddmmyyyy) return `${ddmmyyyy[1].padStart(2, '0')}-${ddmmyyyy[2].padStart(2, '0')}-${ddmmyyyy[3]}`;
-      return s;
-    }
-
-    function formatVrijeme(val) {
-      if (!val) return '';
-      const s = String(val).replace(/^'/, '').trim();
-      const isoTime = s.match(/T(\d{2}:\d{2})/);
-      if (isoTime) return isoTime[1];
-      const hm = s.match(/^(\d{1,2}):(\d{2})/);
-      if (hm) return `${hm[1].padStart(2, '0')}:${hm[2]}`;
-      return s;
-    }
-
-    function normalizujTablice(t) {
-      return String(t || '').toUpperCase().replace(/\s+/g, '').trim();
-    }
-
-    function prikaziPoruku(tekst, isError = false) {
-      const box = document.getElementById('rez-poruka');
-      box.textContent = tekst;
-      box.className = 'msg-box ' + (isError ? 'msg-err' : 'msg-ok');
-    }
-
-    async function ucitajZauzeteTermine() {
-      const isoVal = document.getElementById('rez-datum').value || danasISO();
-      document.getElementById('rez-datum-prikaz').textContent = isoToDDMMYYYY(isoVal);
-      document.getElementById('rez-vrijeme').value = '';
-      document.getElementById('rez-slot-grid').innerHTML = 'Provjera slobodnih termina...';
-
-      try {
-        const res = await fetch(`${API_URL}?action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
-        const json = await res.json();
-        if (json.status === 'ok' && json.data && Array.isArray(json.data.termini)) {
-          sviTermini = json.data.termini;
-        }
-        renderSlotove();
-      } catch (err) {
-        document.getElementById('rez-slot-grid').innerHTML = 'Greška pri učitavanju termina.';
-      }
-    }
-
-    function renderSlotove() {
-      const grid = document.getElementById('rez-slot-grid');
-      const isoVal = document.getElementById('rez-datum').value || danasISO();
-      const datumStr = isoToDDMMYYYY(isoVal);
-      const mjesto = document.getElementById('rez-mjesto').value || 'Glavno mjesto';
-      const odabrano = document.getElementById('rez-vrijeme').value;
-
-      document.getElementById('rez-datum-prikaz').textContent = datumStr;
-
-      const zauzeti = sviTermini.filter(t =>
-        formatDatum(t.Datum) === datumStr &&
-        String(t.RadnoMjesto || 'Glavno mjesto').trim() === mjesto &&
-        String(t.Status || '').trim().toLowerCase() !== 'otkazano'
-      );
-      const zauzetiSati = new Set(zauzeti.map(t => formatVrijeme(t.Vrijeme)));
-
-      if (odabrano && zauzetiSati.has(odabrano)) {
-        document.getElementById('rez-vrijeme').value = '';
-      }
-
-      grid.innerHTML = SATNICE.map(sat => {
-        const isTaken = zauzetiSati.has(sat);
-        const isSel = !isTaken && sat === document.getElementById('rez-vrijeme').value;
-        if (isTaken) {
-          return `<button type="button" class="slot-btn taken" disabled>${sat}<br /><small>Zauzeto</small></button>`;
-        }
-        return `<button type="button" class="slot-btn ${isSel ? 'selected' : ''}" onclick="odaberiSat('${sat}')">${sat}<br /><small>Slobodno</small></button>`;
-      }).join('');
-    }
-
-    function odaberiSat(sat) {
-      document.getElementById('rez-vrijeme').value = sat;
-      renderSlotove();
-    }
-
-    document.getElementById('form-rezervacija').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const vrijeme = document.getElementById('rez-vrijeme').value;
-      if (!vrijeme) {
-        prikaziPoruku('Molimo odaberite slobodan termin (satnicu).', true);
-        return;
-      }
-
-      const btn = document.getElementById('btn-poslati');
-      btn.disabled = true;
-
-      const isoVal = document.getElementById('rez-datum').value;
-      const payload = {
-        action: 'zakaziTermin',
-        data: {
-          datum: isoToDDMMYYYY(isoVal),
-          vrijeme: vrijeme,
-          radnoMjesto: document.getElementById('rez-mjesto').value,
-          musterija: document.getElementById('rez-ime').value.trim(),
-          telefon: document.getElementById('rez-tel').value.trim(),
-          tablice: normalizujTablice(document.getElementById('rez-tablice').value),
-          usluga: document.getElementById('rez-usluga').value
-        }
-      };
-
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        if (json.status !== 'ok') {
-          prikaziPoruku(json.message || 'Termin nije moguće rezervisati.', true);
-        } else {
-          prikaziPoruku(json.message || 'Zahtjev za termin je poslan! Uskoro ćete dobiti potvrdu.');
-          document.getElementById('rez-ime').value = '';
-          document.getElementById('rez-tel').value = '';
-          document.getElementById('rez-tablice').value = '';
-          document.getElementById('rez-vrijeme').value = '';
-          await ucitajZauzeteTermine();
-        }
-      } catch (err) {
-        prikaziPoruku('Greška pri slanju zahtjeva: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const datumEl = document.getElementById('rez-datum');
-      if (!datumEl.value) datumEl.value = danasISO();
-      ucitajZauzeteTermine();
-    });
-  </script>
+$('go').onclick = async () => {
+  const p = { action: 'rezervacija', musterija: $('ime').value.trim(), telefon: $('tel').value.trim(), tablice: $('tab').value.trim(), usluga: $('usl').value, datum: $('dat').value, vrijeme: sat, web: $('web').value };
+  if (!p.musterija || !p.telefon || !p.tablice || !p.usluga) return poruka('Popunite sva polja.', 'err');
+  if (!sat) return poruka('Odaberite slobodno vrijeme.', 'err');
+  $('go').disabled = true; poruka('Šaljem…', 'ok');
+  try {
+    const r = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) });
+    const j = JSON.parse(await r.text());
+    if (j.status === 'ok') {
+      ['ime', 'tel', 'tab'].forEach(id => $(id).value = ''); $('usl').value = '';
+      $('msg').className = '';
+      $('done-txt').textContent = j.message || 'Zahtjev za termin je poslan. Potvrdu ćete dobiti porukom.';
+      $('forma').classList.add('hidden'); $('done').classList.remove('hidden');
+      scrollTo({ top: 0, behavior: 'smooth' });
+    } else poruka(j.message || 'Greška pri slanju.', 'err');
+  } catch (e) { poruka('Greška pri povezivanju. Pokušajte ponovo ili nas nazovite.', 'err'); }
+  $('go').disabled = false;
+  ucitajSlobodne();
+};
+</script>
 </body>
 </html>
