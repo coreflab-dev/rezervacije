@@ -37,6 +37,11 @@ main{padding:0 12px 40px}
 #done p{margin:0 0 18px;font-size:1.05rem}
 #msg{font-weight:600;scroll-margin-bottom:80px}
 @media(max-width:380px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pr{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:.88rem;color:#334155}
+.pr input{width:22px;height:22px;margin-top:2px;flex:0 0 auto}
+.pr-info{font-size:.8rem;color:var(--mut);margin:6px 0 0 32px}
+.made{text-align:center;margin:26px 0 8px;color:var(--mut);font-size:.78rem}
+.made img{height:46px;border-radius:6px;display:block;margin:0 auto 6px}
 </style>
 </head>
 <body>
@@ -58,6 +63,8 @@ main{padding:0 12px 40px}
   <label>Datum</label><input id="dat" type="date">
   <label>Vrijeme <small id="slot-info"></small></label>
   <div class="slots" id="slots"></div>
+  <label class="pr"><input type="checkbox" id="pr"> <span>Saglasan/saglasna sam da radnja EMIN obrađuje moje podatke (ime, telefon, tablice) radi zakazivanja termina i obavještavanja o terminu.</span></label>
+  <div class="pr-info">Podaci se koriste samo u tu svrhu i ne dijele se s trećim stranama.</div>
   <input class="hp" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="go" id="go">Pošalji zahtjev za termin</button>
   <div id="msg" role="status"></div>
@@ -69,10 +76,14 @@ main{padding:0 12px 40px}
   <p id="done-txt">Zahtjev za termin je poslan. Potvrdu ćete dobiti porukom.</p>
   <button class="go" onclick="novaRezervacija()">Nova rezervacija</button>
 </div>
+<footer class="made">
+  <a href="https://coreflab-dev.github.io/coreflowlab/" target="_blank" rel="noopener"><img src="https://i.ibb.co/nNzPqxHx/sl.jpg" alt="CoreFlow Lab" onerror="this.replaceWith(document.createTextNode('CoreFlow Lab'))"></a>
+  Stranicu je izradio CoreFlow Lab. Autor nije povezan s radom radnje i ne odgovara za njeno poslovanje.
+</footer>
 </main>
 <script>
 // Isti Web App URL kao u app.js (završava na /exec)
-const API_URL = 'https://script.google.com/macros/s/AKfycbwtVGXbfWAkl6ozRSwQtfkKC0KdpL7wvhXLa74ud_pfjMQK64EjmHJWawe0NXoJNS4/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyRQax_H4Gu35wdugUMgx0dYJjmo72jrtUxoTZtflzf0esfveKWs5aLHYBVWXGQ4tI/exec';
 const SATI = ['08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00'];
 const $ = id => document.getElementById(id);
 let sat = '';
@@ -115,15 +126,16 @@ $('dat').onchange = ucitajSlobodne;
 ucitajSlobodne();
 
 $('go').onclick = async () => {
-  const p = { action: 'rezervacija', musterija: $('ime').value.trim(), telefon: $('tel').value.trim(), tablice: $('tab').value.trim(), usluga: $('usl').value, datum: $('dat').value, vrijeme: sat, web: $('web').value };
+  const p = { action: 'rezervacija', musterija: $('ime').value.trim(), telefon: $('tel').value.trim(), tablice: $('tab').value.trim(), usluga: $('usl').value, datum: $('dat').value, vrijeme: sat, web: $('web').value, pristanak: $('pr').checked };
   if (!p.musterija || !p.telefon || !p.tablice || !p.usluga) return poruka('Popunite sva polja.', 'err');
   if (!sat) return poruka('Odaberite slobodno vrijeme.', 'err');
+  if (!p.pristanak) return poruka('Potvrdite saglasnost za obradu podataka.', 'err');
   $('go').disabled = true; poruka('Šaljem…', 'ok');
   try {
     const r = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) });
     const j = JSON.parse(await r.text());
     if (j.status === 'ok') {
-      ['ime', 'tel', 'tab'].forEach(id => $(id).value = ''); $('usl').value = '';
+      ['ime', 'tel', 'tab'].forEach(id => $(id).value = ''); $('usl').value = ''; $('pr').checked = false;
       $('msg').className = '';
       $('done-txt').textContent = j.message || 'Zahtjev za termin je poslan. Potvrdu ćete dobiti porukom.';
       $('forma').classList.add('hidden'); $('done').classList.remove('hidden');
